@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Watch synthetic battery-rack forecasts and see their outcomes after 30 simulated minutes.">
+  <title>RackWatch Live · Battery-rack forecast demo</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <div><h1>RackWatch <span>Live</span></h1><p>Follow eight battery racks, inspect a warming alert and see how the decision turns out 30 minutes later.</p></div>
+      <div class="tag">Synthetic demonstration</div>
+    </header>
+    <section class="controls" aria-label="Stream controls">
+      <button type="button" id="run" disabled>Pause</button>
+      <button type="button" class="secondary" id="reset" disabled>Restart</button>
+      <label>Simulated minutes per second <select id="speed"><option>1</option><option selected>2</option><option>5</option></select></label>
+      <label><input id="outage" type="checkbox"> Simulate load-feed outage</label>
+      <p id="status" role="status">Loading the synthetic stream…</p>
+    </section>
+    <p class="note">Research prototype. Alerts indicate estimated warming in this simulation and have no equipment controls.</p>
+    <section class="metrics" aria-label="Stream metrics">
+      <article><span>Simulated clock</span><strong id="clock">—</strong></article>
+      <article><span>Rack forecasts issued</span><strong id="received">0</strong></article>
+      <article><span>Outcomes pending</span><strong id="pending">0</strong></article>
+      <article><span>Alerts to review</span><strong id="open">0</strong></article>
+    </section>
+    <div class="views" role="tablist" aria-label="Dashboard view">
+      <button type="button" role="tab" id="tab-racks" aria-controls="racks" aria-selected="true" data-view="racks">Rack forecasts</button>
+      <button type="button" role="tab" id="tab-tickets" aria-controls="tickets" aria-selected="false" tabindex="-1" data-view="tickets">Alert queue</button>
+      <button type="button" role="tab" id="tab-results" aria-controls="results" aria-selected="false" tabindex="-1" data-view="results">Outcome comparison</button>
+    </div>
+    <section id="racks" class="panel" role="tabpanel" aria-labelledby="tab-racks">
+      <div class="head"><h2>Forecasts by rack</h2><span id="issued"></span></div>
+      <div class="overflow"><table>
+        <thead><tr><th>Rack</th><th>Temperature</th><th>Load condition</th><th>Decision method</th><th>Decision</th><th>Boosting probability</th></tr></thead>
+        <tbody id="rack-rows"></tbody>
+      </table></div>
+      <div class="head chart-head"><h3>Temperature received so far</h3><label>Rack <select id="rack"></select></label></div>
+      <canvas id="trend" role="img" aria-label="Temperature history for the selected rack"></canvas>
+      <p id="rack-reason" class="help"></p>
+    </section>
+    <section id="tickets" class="panel" role="tabpanel" aria-labelledby="tab-tickets" hidden>
+      <h2>Simulated inspection queue</h2>
+      <p class="help">Repeated alerts on the same rack share a ticket. Acknowledge records your review. A later no-alert decision clears the ticket.</p>
+      <div id="ticket-list"></div>
+    </section>
+    <section id="results" class="panel" role="tabpanel" aria-labelledby="tab-results" hidden>
+      <h2>What the alert would have changed</h2>
+      <p id="settled-note" class="help">The first outcomes become available after 30 simulated minutes.</p>
+      <div id="outcome-table" hidden>
+        <div class="overflow"><table>
+          <thead><tr><th>Method</th><th>Caught rises</th><th>False alerts</th><th>Missed rises</th></tr></thead>
+          <tbody id="outcome-rows"></tbody>
+        </table></div>
+        <div class="legend"><span><i class="caught"></i> Caught rises</span><span><i class="false"></i> False alerts</span><span><i class="missed"></i> Missed rises</span></div>
+        <div id="outcome-bars" role="img" aria-label="Relative counts for each forecast method"></div>
+        <p class="help">A caught rise is a correct alert. False alerts can add review work. A missed rise is a warming outcome with no alert.</p>
+      </div>
+    </section>
+    <footer>The clock replays model predictions generated from synthetic recordings. The examples demonstrate a review workflow.</footer>
+  </main>
+</body>
+</html>
